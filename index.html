@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#C8102E">
+<title>Krwi — Kurwany Jezik</title>
+<link rel="icon" type="image/png" href="krwi.png">
+<link rel="apple-touch-icon" href="krwi.png">
+<script src="data.js"></script>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-touch-callout: none;
+    }
+    
+    :root {
+        --red: #C8102E;
+        --red-dark: #9B0C23;
+        --red-light: #FFE8EC;
+        --bg: #F5F5F7;
+        --card: #FFFFFF;
+        --text: #1C1C1E;
+        --text-secondary: #8E8E93;
+        --border: #E5E5EA;
+        --success: #34C759;
+        --shadow: 0 2px 8px rgba(0,0,0,0.04);
+        --shadow-lg: 0 8px 24px rgba(0,0,0,0.08);
+    }
+    
+    html, body {
+        height: 100%;
+        overflow: hidden;
+    }
+    
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        font-size: 16px;
+        line-height: 1.4;
+        -webkit-font-smoothing: antialiased;
+    }
+    
+    .app {
+        max-width: 480px;
+        margin: 0 auto;
+        height: 100vh;
+        height: 100dvh;
+        background: var(--bg);
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 0 40px rgba(0,0,0,0.1);
+    }
+    
+    /* SPLASH */
+    .splash {
+        position: fixed;
+        inset: 0;
+        background: var(--red);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        transition: opacity 0.5s, visibility 0.5s;
+    }
+    
+    .splash.hidden {
+        opacity: 0;
+        visibility: hidden;
+    }
+    
+    .splash-logo {
+        width: 100px;
+        height: 100px;
+        margin-bottom: 20px;
+        animation: pulse 2s infinite;
+    }
+    
+    .splash-title {
+        color: white;
+        font-size: 2.5rem;
+        font-weight: 800;
+        letter-spacing: -1px;
+    }
+    
+    .splash-sub {
+        color: rgba(255,255,255,0.8);
+        font-size: 0.95rem;
+        margin-top: 8px;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+    
+    /* HEADER */
+    .header {
+        background: var(--red);
+        color: white;
+        padding: 16px 20px 18px;
+        padding-top: max(16px, env(safe-area-inset-top));
+        position: relative;
+        z-index: 10;
+    }
+    
+    .header-top {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 4px;
+    }
+    
+    .header-logo {
+        width: 34px;
+        height: 34px;
+        flex-shrink: 0;
+    }
+    
+    .header-title {
+        font-size: 1.45rem;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+    }
+    
+    .header-sub {
+        font-size: 0.78rem;
+        opacity: 0.85;
+        margin-left: 46px;
+    }
+
+    /* Логотип PNG */
+.splash-logo img,
+img.splash-logo {
+    width: 140px;
+    height: 140px;
+    object-fit: contain;
+    border-radius: 20px;
+    animation: pulse 2s infinite;
+}
+
+img.header-logo {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+    
+    /* CONTENT */
+    .content {
+        flex: 1;
+        overflow-y: auto;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 90px;
+    }
+    
+    .screen {
+        display: none;
+        animation: slideIn 0.3s ease;
+    }
+    
+    .screen.active {
+        display: block;
+    }
+    
+    @keyframes slideIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* HOME */
+    .greeting {
+        background: var(--card);
+        border-radius: 20px;
+        padding: 22px;
+        margin: 16px 20px;
+        box-shadow: var(--shadow);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .greeting::before {
+        content: '';
+        position: absolute;
+        top: -40px;
+        right: -40px;
+        width: 120px;
+        height: 120px;
+        background: var(--red-light);
+        border-radius: 50%;
+        opacity: 0.5;
+    }
+    
+    .greeting-text {
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin-bottom: 4px;
+        position: relative;
+    }
+    
+    .greeting-sub {
+        color: var(--text-secondary);
+        font-size: 0.88rem;
+        position: relative;
+    }
+    
+    .quick-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        padding: 0 20px;
+        margin-bottom: 20px;
+    }
+    
+    .quick-card {
+        background: var(--card);
+        border-radius: 16px;
+        padding: 16px;
+        box-shadow: var(--shadow);
+        cursor: pointer;
+        transition: transform 0.15s;
+        border: none;
+        text-align: left;
+        width: 100%;
+        font-family: inherit;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    .quick-card:active {
+        transform: scale(0.97);
+    }
+    
+    .quick-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: var(--red-light);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--red);
+    }
+    
+    .quick-title {
+        font-size: 0.92rem;
+        font-weight: 600;
+    }
+    
+    .quick-desc {
+        font-size: 0.72rem;
+        color: var(--text-secondary);
+    }
+    
+    .section-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        padding: 0 20px;
+        margin: 18px 0 10px;
+    }
+    
+    .phrase-list {
+        padding: 0 20px;
+    }
+    
+    .phrase-item {
+        background: var(--card);
+        border-radius: 14px;
+        padding: 13px 15px;
+        margin-bottom: 8px;
+        box-shadow: var(--shadow);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        transition: transform 0.15s;
+    }
+    
+    .phrase-item:active {
+        transform: scale(0.98);
+        background: #FAFAFA;
+    }
+    
+    .phrase-main {
+        flex: 1;
+        min-width: 0;
+    }
+    
+    .phrase-ru {
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+        margin-bottom: 2px;
+    }
+    
+    .phrase-krwi {
+        font-size: 0.98rem;
+        font-weight: 600;
+        color: var(--red);
+    }
+    
+    .phrase-copy {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: var(--bg);
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        color: var(--text-secondary);
+    }
+    
+    /* SEARCH */
+    .search-wrap {
+        padding: 14px 20px;
+        background: var(--card);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        position: relative;
+    }
+    
+    .search-input {
+        width: 100%;
+        padding: 11px 14px 11px 40px;
+        background: var(--bg);
+        border: none;
+        border-radius: 12px;
+        font-size: 0.95rem;
+        font-family: inherit;
+        color: var(--text);
+        outline: none;
+    }
+    
+    .search-icon {
+        position: absolute;
+        left: 34px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-secondary);
+        pointer-events: none;
+    }
+    
+    /* FILTERS */
+    .filters {
+        display: flex;
+        gap: 8px;
+        padding: 12px 20px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+    
+    .filters::-webkit-scrollbar {
+        display: none;
+    }
+    
+    .filter-chip {
+        padding: 7px 13px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        font-size: 0.82rem;
+        font-weight: 500;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-family: inherit;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .filter-chip.active {
+        background: var(--red);
+        color: white;
+        border-color: var(--red);
+    }
+    
+    .filter-chip svg {
+        width: 12px;
+        height: 12px;
+    }
+    
+    /* DICTIONARY */
+    .dict-list {
+        padding: 0 20px 20px;
+    }
+    
+    .dict-item {
+        background: var(--card);
+        border-radius: 14px;
+        padding: 13px 15px;
+        margin-bottom: 8px;
+        box-shadow: var(--shadow);
+        cursor: pointer;
+    }
+    
+    .dict-item:active {
+        background: #FAFAFA;
+    }
+    
+    .dict-word {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--red);
+        margin-bottom: 3px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .dict-class {
+        font-size: 0.68rem;
+        padding: 2px 8px;
+        background: var(--red-light);
+        color: var(--red);
+        border-radius: 10px;
+        font-weight: 600;
+    }
+    
+    .dict-trans {
+        font-size: 0.88rem;
+        color: var(--text);
+        margin-bottom: 3px;
+    }
+    
+    .dict-example {
+        font-size: 0.78rem;
+        color: var(--text-secondary);
+        font-style: italic;
+    }
+    
+    /* TRANSLATOR */
+    .translator {
+        padding: 16px 20px;
+    }
+    
+    .direction-switch {
+        display: flex;
+        background: var(--card);
+        border-radius: 12px;
+        padding: 4px;
+        margin-bottom: 16px;
+        box-shadow: var(--shadow);
+    }
+    
+    .direction-btn {
+        flex: 1;
+        padding: 10px;
+        background: transparent;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+        color: var(--text-secondary);
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+    
+    .direction-btn.active {
+        background: var(--red);
+        color: white;
+    }
+    
+    .trans-box {
+        background: var(--card);
+        border-radius: 16px;
+        padding: 14px;
+        margin-bottom: 10px;
+        box-shadow: var(--shadow);
+    }
+    
+    .trans-label {
+        font-size: 0.72rem;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 6px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    .trans-input {
+        width: 100%;
+        min-height: 70px;
+        border: none;
+        background: transparent;
+        font-size: 0.98rem;
+        font-family: inherit;
+        color: var(--text);
+        resize: none;
+        outline: none;
+        line-height: 1.5;
+    }
+    
+    .trans-output {
+        min-height: 70px;
+        font-size: 0.98rem;
+        color: var(--red);
+        font-weight: 500;
+        line-height: 1.5;
+        word-break: break-word;
+    }
+    
+    .trans-output.placeholder {
+        color: var(--text-secondary);
+        font-style: italic;
+        font-weight: normal;
+    }
+    
+    .trans-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+    }
+    
+    .trans-btn {
+        flex: 1;
+        padding: 12px;
+        background: var(--red);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 0.92rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+        transition: transform 0.15s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+    
+    .trans-btn:active {
+        transform: scale(0.97);
+    }
+    
+    .trans-btn.secondary {
+        background: var(--card);
+        color: var(--text);
+        border: 1px solid var(--border);
+    }
+    
+    .trans-hint {
+        background: var(--red-light);
+        border-radius: 12px;
+        padding: 11px 13px;
+        font-size: 0.78rem;
+        color: var(--red-dark);
+        margin-top: 14px;
+        line-height: 1.5;
+    }
+    
+    .trans-hint strong {
+        display: block;
+        margin-bottom: 3px;
+    }
+    
+    /* DIALOGUES */
+    .dialogue-card {
+        background: var(--card);
+        border-radius: 16px;
+        margin: 0 20px 14px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+    }
+    
+    .dialogue-header {
+        padding: 13px 15px;
+        background: var(--bg);
+        border-bottom: 1px solid var(--border);
+        font-weight: 600;
+        font-size: 0.92rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .dialogue-header-icon {
+        width: 20px;
+        height: 20px;
+        color: var(--red);
+    }
+    
+    .dialogue-body {
+        padding: 14px;
+    }
+    
+    .msg {
+        margin-bottom: 10px;
+        max-width: 85%;
+    }
+    
+    .msg.me {
+        margin-left: auto;
+    }
+    
+    .msg-bubble {
+        padding: 9px 13px;
+        border-radius: 16px;
+        font-size: 0.88rem;
+        line-height: 1.4;
+    }
+    
+    .msg.me .msg-bubble {
+        background: var(--red);
+        color: white;
+        border-bottom-right-radius: 4px;
+    }
+    
+    .msg.them .msg-bubble {
+        background: var(--bg);
+        color: var(--text);
+        border-bottom-left-radius: 4px;
+    }
+    
+    .msg-trans {
+        font-size: 0.72rem;
+        color: var(--text-secondary);
+        margin-top: 3px;
+        padding: 0 4px;
+    }
+    
+    .msg.me .msg-trans {
+        text-align: right;
+    }
+    
+    /* PROFILE */
+    .info-card {
+        background: var(--card);
+        border-radius: 16px;
+        margin: 0 20px 10px;
+        padding: 15px;
+        box-shadow: var(--shadow);
+    }
+    
+    .info-title {
+        font-size: 0.98rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .info-title svg {
+        width: 18px;
+        height: 18px;
+        color: var(--red);
+    }
+    
+    .info-text {
+        font-size: 0.88rem;
+        color: var(--text);
+        line-height: 1.5;
+        margin-bottom: 6px;
+    }
+    
+    .info-text:last-child {
+        margin-bottom: 0;
+    }
+    
+    .class-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 10px;
+    }
+    
+    .class-item {
+        background: var(--bg);
+        border-radius: 12px;
+        padding: 10px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+    }
+    
+    .class-icon {
+        width: 28px;
+        height: 28px;
+        color: var(--red);
+    }
+    
+    .class-name {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--red);
+    }
+    
+    .class-desc {
+        font-size: 0.68rem;
+        color: var(--text-secondary);
+    }
+    
+    .rule-item {
+        display: flex;
+        gap: 10px;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border);
+    }
+    
+    .rule-item:last-child {
+        border-bottom: none;
+    }
+    
+    .rule-num {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--red);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.78rem;
+        flex-shrink: 0;
+    }
+    
+    .rule-text {
+        font-size: 0.88rem;
+        line-height: 1.4;
+        padding-top: 2px;
+    }
+    
+    /* BOTTOM NAV */
+    .bottom-nav {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(255,255,255,0.95);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-top: 1px solid var(--border);
+        display: flex;
+        padding: 6px 0;
+        padding-bottom: max(6px, env(safe-area-inset-bottom));
+        z-index: 100;
+    }
+    
+    .nav-item {
+        flex: 1;
+        background: none;
+        border: none;
+        padding: 6px 4px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        cursor: pointer;
+        color: var(--text-secondary);
+        font-family: inherit;
+        transition: color 0.2s;
+    }
+    
+    .nav-item.active {
+        color: var(--red);
+    }
+    
+    .nav-icon {
+        width: 22px;
+        height: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .nav-label {
+        font-size: 0.62rem;
+        font-weight: 500;
+    }
+    
+    /* TOAST */
+    .toast {
+        position: fixed;
+        bottom: 100px;
+        left: 50%;
+        transform: translateX(-50%) translateY(100px);
+        background: var(--text);
+        color: white;
+        padding: 10px 18px;
+        border-radius: 20px;
+        font-size: 0.82rem;
+        font-weight: 500;
+        opacity: 0;
+        transition: all 0.3s;
+        z-index: 1000;
+        pointer-events: none;
+        white-space: nowrap;
+        max-width: 90%;
+    }
+    
+    .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+    
+    .content::-webkit-scrollbar {
+        width: 0;
+    }
+    
+    /* DESKTOP */
+    @media (min-width: 481px) {
+        body {
+            padding: 20px 0;
+            background: #E5E5EA;
+        }
+        .app {
+            border-radius: 32px;
+            height: calc(100vh - 40px);
+            max-height: 900px;
+        }
+    }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div class="splash" id="splash">
+    <img class="splash-logo" src="krwi.png" alt="Krwi">
+    <div class="splash-title">KRWI</div>
+    <div class="splash-sub">Kurwany Jezik</div>
+</div>
+
+<div class="app">
+    <!-- HEADER -->
+    <div class="header">
+        <div class="header-top">
+            <img class="header-logo" src="krwi.png" alt="Krwi">
+            <div class="header-title">KRWI</div>
+        </div>
+        <div class="header-sub">Kurwany Jezik</div>
+    </div>
+    
+    <!-- CONTENT -->
+    <div class="content">
+        
+        <!-- HOME -->
+        <div class="screen active" id="screen-home">
+            <div class="greeting">
+                <div class="greeting-text">Dobry wieczór!</div>
+                <div class="greeting-sub">Готов общаться на курвяном языке?</div>
+            </div>
+            
+            <div class="quick-actions">
+                <button class="quick-card" onclick="switchScreen('translator')">
+                    <div class="quick-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 8l6 6"/><path d="M4 14l6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/>
+                            <path d="M22 22l-5-10-5 10"/><path d="M14 18h6"/>
+                        </svg>
+                    </div>
+                    <div class="quick-title">Jezik</div>
+                    <div class="quick-desc">Переводчик RU ↔ Krwi</div>
+                </button>
+                <button class="quick-card" onclick="switchScreen('dict')">
+                    <div class="quick-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                        </svg>
+                    </div>
+                    <div class="quick-title">Słownik</div>
+                    <div class="quick-desc">Все слова</div>
+                </button>
+                <button class="quick-card" onclick="switchScreen('phrases')">
+                    <div class="quick-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        </svg>
+                    </div>
+                    <div class="quick-title">Rozmówki</div>
+                    <div class="quick-desc">Фразы по темам</div>
+                </button>
+                <button class="quick-card" onclick="switchScreen('dialogues')">
+                    <div class="quick-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                    </div>
+                    <div class="quick-title">Dialogi</div>
+                    <div class="quick-desc">Примеры</div>
+                </button>
+            </div>
+            
+            <div class="section-title">Популярные фразы</div>
+            <div class="phrase-list" id="homePhrases"></div>
+        </div>
+        
+        <!-- DICTIONARY -->
+        <div class="screen" id="screen-dict">
+            <div class="search-wrap">
+                <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+                </svg>
+                <input type="text" class="search-input" id="dictSearch" placeholder="Поиск слова...">
+            </div>
+            <div class="filters" id="dictFilters"></div>
+            <div class="dict-list" id="dictList"></div>
+        </div>
+        
+        <!-- TRANSLATOR -->
+        <div class="screen" id="screen-translator">
+            <div class="translator">
+                <div class="direction-switch">
+                    <button class="direction-btn active" data-dir="ru-krwi">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12h14"/><path d="M12 5l7 7-7 7"/>
+                        </svg>
+                        RU → Krwi
+                    </button>
+                    <button class="direction-btn" data-dir="krwi-ru">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>
+                        </svg>
+                        Krwi → RU
+                    </button>
+                </div>
+                
+                <div class="trans-box">
+                    <div class="trans-label" id="inputLabel">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                        </svg>
+                        Русский
+                    </div>
+                    <textarea class="trans-input" id="transInput" placeholder="Введите текст..."></textarea>
+                </div>
+                
+                <div class="trans-actions">
+                    <button class="trans-btn" onclick="translateText()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12h14"/><path d="M12 5l7 7-7 7"/>
+                        </svg>
+                        Перевести
+                    </button>
+                    <button class="trans-btn secondary" onclick="clearTranslator()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                        </svg>
+                        Очистить
+                    </button>
+                </div>
+                
+                <div class="trans-box" style="margin-top: 10px;">
+                    <div class="trans-label" id="outputLabel">
+                        <img src="krwi.png" style="width:12px;height:12px;object-fit:contain;" alt="K">
+                        Krwi
+                    </div>
+                    <div class="trans-output placeholder" id="transOutput">Здесь появится перевод...</div>
+                    <button class="trans-btn secondary" style="margin-top: 10px; width: 100%;" onclick="copyTranslation()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                        </svg>
+                        Копировать
+                    </button>
+                </div>
+                
+                <div class="trans-hint">
+                    <strong>Как работает:</strong>
+                    Переводчик ищет фразы и слова в словаре. Для неизвестных слов используется белорусская лацінка.
+                </div>
+            </div>
+        </div>
+        
+        <!-- PHRASES -->
+        <div class="screen" id="screen-phrases">
+            <div class="filters" id="phraseFilters"></div>
+            <div class="phrase-list" id="phraseList"></div>
+        </div>
+        
+        <!-- DIALOGUES -->
+        <div class="screen" id="screen-dialogues">
+            <div style="padding-top: 14px;" id="dialoguesList"></div>
+        </div>
+        
+        <!-- PROFILE -->
+        <div class="screen" id="screen-profile">
+            <div style="padding-top: 14px;">
+                
+                <div class="info-card">
+                    <div class="info-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>
+                        </svg>
+                        Философия Krwi
+                    </div>
+                    <div class="info-text">Krwi — это не просто набор мемов. Это образ мышления. Всё хорошее — это chomik, всё серьёзное — bóbr, всё плохое — jeżyk lub bydło, всё мутное — użyk lub skunks.</div>
+                </div>
+                
+                <div class="info-card">
+                    <div class="info-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+                        </svg>
+                        7 классов существительных
+                    </div>
+                    <div class="class-grid" id="classGrid"></div>
+                </div>
+                
+                <div class="info-card">
+                    <div class="info-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                        </svg>
+                        Глагол-бог: KURWIĆ
+                    </div>
+                    <div class="info-text">Заменяет 80% действий. Спряжение:</div>
+                    <div class="info-text"><strong>Ja kurwię</strong> — Я есть/делаю</div>
+                    <div class="info-text"><strong>Ty kurwisz</strong> — Ты есть/делаешь</div>
+                    <div class="info-text"><strong>On kurwa</strong> — Он есть ← мемная фраза!</div>
+                    <div class="info-text"><strong>My kurwimy</strong> — Мы есть/делаем</div>
+                    <div class="info-text"><strong>Oni kurwią</strong> — Они есть/делают</div>
+                </div>
+                
+                <div class="info-card">
+                    <div class="info-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                        </svg>
+                        Основные глаголы
+                    </div>
+                    <div class="info-text"><strong>bobrować</strong> — работать, учиться</div>
+                    <div class="info-text"><strong>chomikować</strong> — есть, копить</div>
+                    <div class="info-text"><strong>użykować</strong> — спать, залипать</div>
+                    <div class="info-text"><strong>jeżyć się</strong> — злиться</div>
+                    <div class="info-text"><strong>ratatujować</strong> — готовить, пилить</div>
+                    <div class="info-text"><strong>skunksować</strong> — мутить, вонять</div>
+                    <div class="info-text"><strong>bydłować</strong> — тупить</div>
+                    <div class="info-text"><strong>jebać</strong> — посылать, игнорировать</div>
+                </div>
+                
+                <div class="info-card">
+                    <div class="info-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+                        </svg>
+                        5 главных правил
+                    </div>
+                    <div class="rule-item">
+                        <div class="rule-num">1</div>
+                        <div class="rule-text">Всегда начинай с <strong>"Dobry wieczór"</strong> — это закон.</div>
+                    </div>
+                    <div class="rule-item">
+                        <div class="rule-num">2</div>
+                        <div class="rule-text">Оценивай всё через животных. Не знаешь слово? Скажи "to jest chomik/jeżyk/bóbr".</div>
+                    </div>
+                    <div class="rule-item">
+                        <div class="rule-num">3</div>
+                        <div class="rule-text">Используй <strong>"kurwić"</strong> как универсальный глагол.</div>
+                    </div>
+                    <div class="rule-item">
+                        <div class="rule-num">4</div>
+                        <div class="rule-text">Добавляй <strong>"proszę pana"</strong> для ироничной вежливости.</div>
+                    </div>
+                    <div class="rule-item">
+                        <div class="rule-num">5</div>
+                        <div class="rule-text">Миксуй оценки: <em>fajnie curwy</em> — это нормально.</div>
+                    </div>
+                </div>
+                
+                <div class="info-card">
+                    <div class="info-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>
+                        </svg>
+                        Звания
+                    </div>
+                    <div class="rule-item">
+                        <div class="rule-num">1</div>
+                        <div class="rule-text"><strong>Mały chomik</strong> — новичок (1 день)</div>
+                    </div>
+                    <div class="rule-item">
+                        <div class="rule-num">2</div>
+                        <div class="rule-text"><strong>Bóbr uczący się</strong> — изучающий (неделя)</div>
+                    </div>
+                    <div class="rule-item">
+                        <div class="rule-num">3</div>
+                        <div class="rule-text"><strong>Mistrz patelni</strong> — мастер (месяц)</div>
+                    </div>
+                    <div class="rule-item">
+                        <div class="rule-num">4</div>
+                        <div class="rule-text"><strong>Wielki Bóbr Wszechświata</strong> — легенда</div>
+                    </div>
+                </div>
+                
+                <div style="text-align:center; padding: 20px; color: var(--text-secondary); font-size: 0.78rem;">
+                    Kurwany Jezik<br>
+                    Dobry wieczór, chomiku!
+                </div>
+                
+            </div>
+        </div>
+        
+    </div>
+    
+    <!-- BOTTOM NAV -->
+    <div class="bottom-nav">
+        <button class="nav-item active" data-screen="home">
+            <div class="nav-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+                </svg>
+            </div>
+            <div class="nav-label">Główna</div>
+        </button>
+        <button class="nav-item" data-screen="dict">
+            <div class="nav-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                </svg>
+            </div>
+            <div class="nav-label">Słownik</div>
+        </button>
+        <button class="nav-item" data-screen="translator">
+            <div class="nav-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 8l6 6"/><path d="M4 14l6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/>
+                    <path d="M22 22l-5-10-5 10"/><path d="M14 18h6"/>
+                </svg>
+            </div>
+            <div class="nav-label">Jezik</div>
+        </button>
+        <button class="nav-item" data-screen="phrases">
+            <div class="nav-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+            </div>
+            <div class="nav-label">Rozmówki</div>
+        </button>
+        <button class="nav-item" data-screen="profile">
+            <div class="nav-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                </svg>
+            </div>
+            <div class="nav-label">Zasady</div>
+        </button>
+    </div>
+    
+</div>
+
+<div class="toast" id="toast">Скопировано!</div>
+
+<script>
+// ===== ИНИЦИАЛИЗАЦИЯ =====
+const DATA = window.KRWI_DATA;
+
+// SVG иконки для классов
+const classIcons = {
+    bóbr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5.17C7 3.5 4.5 4 4 6c-.5 2 1 3 3 3"/><path d="M14 5.17c3-1.67 5.5-1.17 6 .83.5 2-1 3-3 3"/><path d="M8 12h8"/><path d="M7 15h10"/><path d="M9 18h6"/></svg>',
+    chomik: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M9 15c1 1 2 1.5 3 1.5s2-.5 3-1.5"/></svg>',
+    jeżyk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L9 7 4 8l3 4-1 5 6-2 6 2-1-5 3-4-5-1z"/></svg>',
+    użyk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c0-4 3-7 7-7 2 0 4 1 5 2"/><path d="M21 12c0 4-3 7-7 7-2 0-4-1-5-2"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>',
+    bydło: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8c-1-2 0-4 2-4"/><path d="M20 8c1-2 0-4-2-4"/><circle cx="12" cy="12" r="7"/><circle cx="9" cy="11" r="1" fill="currentColor"/><circle cx="15" cy="11" r="1" fill="currentColor"/><path d="M9 15c1.5 1 4.5 1 6 0"/></svg>',
+    skunks: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19c-2 0-3-1-3-3s1-3 3-3"/><path d="M18 19c2 0 3-1 3-3s-1-3-3-3"/><path d="M6 13c0-4 3-7 6-7s6 3 6 7"/><circle cx="9" cy="14" r="1" fill="currentColor"/><circle cx="15" cy="14" r="1" fill="currentColor"/></svg>',
+    ratatuj: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="6"/><path d="M8 13h8"/><path d="M12 7V3"/><circle cx="12" cy="13" r="1.5" fill="currentColor"/></svg>'
+};
+
+// Категории фраз
+const phraseCategories = {
+    all: 'Все',
+    greet: 'Приветствия',
+    life: 'Быт',
+    work: 'Работа',
+    conflict: 'Конфликты',
+    party: 'Тусовка',
+    holiday: 'Праздники',
+    weather: 'Погода',
+    family: 'Семья',
+    travel: 'Путешествия',
+    feelings: 'Чувства'
+};
+
+// ===== SPLASH =====
+setTimeout(() => {
+    document.getElementById('splash').classList.add('hidden');
+}, 1400);
+
+// ===== NAVIGATION =====
+function switchScreen(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('screen-' + name).classList.add('active');
+    const navBtn = document.querySelector(`.nav-item[data-screen="${name}"]`);
+    if (navBtn) navBtn.classList.add('active');
+    document.querySelector('.content').scrollTop = 0;
+}
+
+document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.addEventListener('click', () => switchScreen(btn.dataset.screen));
+});
+
+// ===== HOME PHRASES =====
+function renderHomePhrases() {
+    const list = document.getElementById('homePhrases');
+    const popular = [
+        { ru: 'Привет, братан!', krwi: 'Dobry wieczór, chomiku!' },
+        { ru: 'Как дела?', krwi: 'Jak ty kurwisz?' },
+        { ru: 'Всё ок', krwi: 'Git, wszystko curwy' },
+        { ru: 'Да, конечно', krwi: 'No kurwa!' },
+        { ru: 'Нет, неа', krwi: 'Nima' },
+        { ru: 'С праздником!', krwi: 'Wielgie święto!' },
+        { ru: 'С днём рождения!', krwi: 'Wszystkigo najlepszigo z urodzin!' },
+        { ru: 'Похуй', krwi: 'Jebać to' },
+    ];
+    list.innerHTML = popular.map(p => phraseItemHTML(p)).join('');
+}
+
+function phraseItemHTML(p) {
+    const safeKrwi = p.krwi.replace(/'/g, "\\'");
+    return `<div class="phrase-item" onclick="copyText('${p.krwi.replace(/'/g, "\\'")}')">
+        <div class="phrase-main">
+            <div class="phrase-ru">${p.ru}</div>
+            <div class="phrase-krwi">${p.krwi}</div>
+        </div>
+        <button class="phrase-copy" onclick="event.stopPropagation(); copyText('${p.krwi.replace(/'/g, "\\'")}')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+        </button>
+    </div>`;
+}
+
+renderHomePhrases();
+
+// ===== DICTIONARY =====
+function renderDictFilters() {
+    const container = document.getElementById('dictFilters');
+    let html = `<button class="filter-chip active" data-filter="all">Все</button>`;
+    for (const [key, cls] of Object.entries(DATA.classes)) {
+        html += `<button class="filter-chip" data-filter="${key}">${classIcons[key]} ${cls.name}</button>`;
+    }
+    container.innerHTML = html;
+    
+    container.querySelectorAll('.filter-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+            container.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+            renderDict(chip.dataset.filter, document.getElementById('dictSearch').value);
+        });
+    });
+}
+
+function renderDict(filter = 'all', search = '') {
+    const list = document.getElementById('dictList');
+    const filtered = DATA.dictionary.filter(item => {
+        const matchFilter = filter === 'all' || item.c === filter;
+        const matchSearch = !search || 
+            item.w.toLowerCase().includes(search.toLowerCase()) ||
+            item.t.toLowerCase().includes(search.toLowerCase());
+        return matchFilter && matchSearch;
+    });
+    
+    if (filtered.length === 0) {
+        list.innerHTML = '<div style="text-align:center; padding:40px; color:var(--text-secondary);">Ничего не найдено</div>';
+        return;
+    }
+    
+    list.innerHTML = filtered.map(item => `
+        <div class="dict-item" onclick="copyText('${item.w.replace(/'/g, "\\'")}')">
+            <div class="dict-word">
+                ${item.w}
+                <span class="dict-class">${DATA.classes[item.c].name}</span>
+            </div>
+            <div class="dict-trans">${item.t}</div>
+            <div class="dict-example">${item.e}</div>
+        </div>
+    `).join('');
+}
+
+renderDictFilters();
+renderDict();
+
+document.getElementById('dictSearch').addEventListener('input', (e) => {
+    const active = document.querySelector('#dictFilters .filter-chip.active').dataset.filter;
+    renderDict(active, e.target.value);
+});
+
+// ===== PHRASES =====
+function renderPhraseFilters() {
+    const container = document.getElementById('phraseFilters');
+    let html = '';
+    for (const [key, name] of Object.entries(phraseCategories)) {
+        html += `<button class="filter-chip ${key === 'all' ? 'active' : ''}" data-cat="${key}">${name}</button>`;
+    }
+    container.innerHTML = html;
+    
+    container.querySelectorAll('.filter-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+            container.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+            renderPhrases(chip.dataset.cat);
+        });
+    });
+}
+
+function renderPhrases(cat = 'all') {
+    const list = document.getElementById('phraseList');
+    let all = [];
+    if (cat === 'all') {
+        Object.values(DATA.phrases).forEach(arr => all = all.concat(arr));
+    } else {
+        all = DATA.phrases[cat] || [];
+    }
+    
+    list.innerHTML = all.map(p => phraseItemHTML(p)).join('');
+}
+
+renderPhraseFilters();
+renderPhrases();
+
+// ===== DIALOGUES =====
+function renderDialogues() {
+    const container = document.getElementById('dialoguesList');
+    container.innerHTML = DATA.dialogues.map(d => {
+        const icon = classIcons[d.icon] || '';
+        const messages = d.messages.map(m => `
+            <div class="msg ${m.me ? 'me' : 'them'}">
+                <div class="msg-bubble">${m.krwi}</div>
+                <div class="msg-trans">${m.ru}</div>
+            </div>
+        `).join('');
+        return `
+            <div class="dialogue-card">
+                <div class="dialogue-header">
+                    <span class="dialogue-header-icon">${icon}</span>
+                    ${d.title}
+                </div>
+                <div class="dialogue-body">${messages}</div>
+            </div>
+        `;
+    }).join('');
+}
+
+renderDialogues();
+
+// ===== CLASS GRID =====
+function renderClassGrid() {
+    const container = document.getElementById('classGrid');
+    container.innerHTML = Object.entries(DATA.classes).map(([key, cls]) => `
+        <div class="class-item">
+            <div class="class-icon">${classIcons[key]}</div>
+            <div class="class-name">${cls.name}</div>
+            <div class="class-desc">${cls.desc}</div>
+        </div>
+    `).join('');
+}
+
+renderClassGrid();
+
+// ===== TRANSLATOR =====
+let currentDirection = 'ru-krwi';
+
+document.querySelectorAll('.direction-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.direction-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentDirection = btn.dataset.dir;
+        
+        const inputLabel = document.getElementById('inputLabel');
+        const outputLabel = document.getElementById('outputLabel');
+        const input = document.getElementById('transInput');
+        
+        if (currentDirection === 'ru-krwi') {
+            inputLabel.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg> Русский';
+            outputLabel.innerHTML = '<svg width="12" height="12" viewBox="0 0 120 120"><path d="M 38 30 L 38 90 L 48 90 L 48 65 L 70 90 L 84 90 L 58 60 L 82 30 L 68 30 L 48 55 L 48 30 Z" fill="currentColor"/></svg> Krwi';
+            input.placeholder = 'Введите текст на русском...';
+        } else {
+            inputLabel.innerHTML = '<svg width="12" height="12" viewBox="0 0 120 120"><path d="M 38 30 L 38 90 L 48 90 L 48 65 L 70 90 L 84 90 L 58 60 L 82 30 L 68 30 L 48 55 L 48 30 Z" fill="currentColor"/></svg> Krwi';
+            outputLabel.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg> Русский';
+            input.placeholder = 'Wpisz tekst w Krwi...';
+        }
+        
+        // Swap input/output if there's content
+        const oldInput = input.value;
+        const oldOutput = document.getElementById('transOutput').textContent;
+        if (oldOutput && oldOutput !== 'Здесь появится перевод...') {
+            input.value = oldOutput;
+            translateText();
+        }
+    });
+});
+
+function translateText() {
+    const input = document.getElementById('transInput').value.trim();
+    const output = document.getElementById('transOutput');
+    
+    if (!input) {
+        output.textContent = 'Здесь появится перевод...';
+        output.classList.add('placeholder');
+        return;
+    }
+    
+    let result;
+    if (currentDirection === 'ru-krwi') {
+        result = translateRuToKrwi(input);
+    } else {
+        result = translateKrwiToRu(input);
+    }
+    
+    output.textContent = result;
+    output.classList.remove('placeholder');
+}
+
+function translateRuToKrwi(text) {
+    const lower = text.toLowerCase();
+    let result = lower;
+    
+    // Сортируем ключи по длине (длинные сначала)
+    const dict = DATA.translateRuToKrwi;
+    const sortedKeys = Object.keys(dict).sort((a, b) => b.length - a.length);
+    
+    // Заменяем фразы и слова
+    for (const key of sortedKeys) {
+        if (result.includes(key)) {
+            const regex = new RegExp(escapeRegex(key), 'gi');
+            result = result.replace(regex, dict[key]);
+        }
+    }
+    
+    // Транслитерируем оставшиеся русские буквы
+    result = transliterateRemaining(result);
+    
+    // Капитализация первого символа
+    if (result.length > 0) {
+        result = result.charAt(0).toUpperCase() + result.slice(1);
+    }
+    
+    // Сохраняем восклицательные/вопросительные знаки
+    const hadExclamation = text.includes('!');
+    const hadQuestion = text.includes('?');
+    if (hadExclamation && !result.includes('!')) result += '!';
+    if (hadQuestion && !result.includes('?')) result = result.replace(/[.!?]*$/, '') + '?';
+    
+    return result;
+}
+
+function translateKrwiToRu(text) {
+    const lower = text.toLowerCase();
+    let result = lower;
+    
+    const dict = DATA.translateKrwiToRu;
+    const sortedKeys = Object.keys(dict).sort((a, b) => b.length - a.length);
+    
+    for (const key of sortedKeys) {
+        if (result.includes(key)) {
+            const regex = new RegExp('\\b' + escapeRegex(key) + '\\b', 'gi');
+            result = result.replace(regex, dict[key]);
+        }
+    }
+    
+    // Капитализация
+    if (result.length > 0) {
+        result = result.charAt(0).toUpperCase() + result.slice(1);
+    }
+    
+    const hadExclamation = text.includes('!');
+    const hadQuestion = text.includes('?');
+    if (hadExclamation && !result.includes('!')) result += '!';
+    if (hadQuestion && !result.includes('?')) result = result.replace(/[.!?]*$/, '') + '?';
+    
+    return result;
+}
+
+function transliterateRemaining(text) {
+    // Транслитерируем только кириллические символы
+    let result = '';
+    for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        if (DATA.translitMap[char] !== undefined) {
+            result += DATA.translitMap[char];
+        } else {
+            result += char;
+        }
+    }
+    return result;
+}
+
+function escapeRegex(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function clearTranslator() {
+    document.getElementById('transInput').value = '';
+    const output = document.getElementById('transOutput');
+    output.textContent = 'Здесь появится перевод...';
+    output.classList.add('placeholder');
+}
+
+function copyTranslation() {
+    const text = document.getElementById('transOutput').textContent;
+    if (text && text !== 'Здесь появится перевод...') {
+        copyText(text);
+    }
+}
+
+// Auto-translate
+let translateTimeout;
+document.getElementById('transInput').addEventListener('input', () => {
+    clearTimeout(translateTimeout);
+    translateTimeout = setTimeout(translateText, 300);
+});
+
+// ===== COPY =====
+function copyText(text) {
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => {
+            showToast('Скопировано: ' + text);
+        }).catch(() => fallbackCopy(text));
+    } else {
+        fallbackCopy(text);
+    }
+}
+
+function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+        document.execCommand('copy');
+        showToast('Скопировано: ' + text);
+    } catch (e) {
+        showToast('Не удалось скопировать');
+    }
+    document.body.removeChild(ta);
+}
+
+function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+// Prevent double-tap zoom on iOS
+let lastTouch = 0;
+document.addEventListener('touchend', (e) => {
+    const now = Date.now();
+    if (now - lastTouch <= 300) e.preventDefault();
+    lastTouch = now;
+}, { passive: false });
+
+</script>
+
+</body>
+</html>
